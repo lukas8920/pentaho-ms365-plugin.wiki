@@ -117,4 +117,76 @@ Last but not least, please adjust in the Manifest the below two lines if require
 
 ![manifest-adjustment](https://github.com/lukas8920/pentaho-ms365-plugin/assets/42778010/d5572e5f-050a-4a3b-b9f7-4c807977f6b0)
 
+## Test setup
+### Test permission
+In case you have set up the Site.Selected API permission, you can test with the following shell lines whether the permission is active.
 
+```
+# Replace with your Azure AD tenant details
+# Client id which you use to manage access restrictions for other Azure applications
+clientAdminId=[Your clientId]
+# Client secret of the admin application
+clientAdminSecret=[Your client secret]
+# Tenant id of the admin application
+tenantId=[Your tenant id]
+# Site id of the sharepoint which the application for Pentaho is allowed to access
+siteId=[Your site id]
+
+# Construct the OAuth token endpoint
+tokenEndpoint="https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/token"
+
+# Make a POST request to obtain access token
+	accessTokenResponse=$(curl -sS -X POST \
+  -d "client_id=${clientAdminId}" \
+  -d "scope=https://graph.microsoft.com/.default" \
+  -d "client_secret=${clientAdminSecret}" \
+  -d "grant_type=client_credentials" \
+  "${tokenEndpoint}")
+
+# Extract access token from the response JSON
+accessToken=$(echo "${accessTokenResponse}" | jq -r '.access_token')
+
+#Construct the permissions endpoint
+appRoleAssignmentsEndpoint="https://graph.microsoft.com/v1.0/sites/${siteId}/permissions"
+
+#Make a GET request to get the permission
+curl -X GET \
+     -H "Authorization: Bearer ${accessToken}" \
+     -H "Content-Type: application/json" \
+     "${appRoleAssignmentsEndpoint}"
+```
+
+### Test sharepoint access
+With the following shell lines you will be able to test whether the access to your sharepoint site is possible and whether other sharepoints are exposed via the application. You should see a successful response, if you followed the previous chapters.
+
+```
+# Replace with your Azure AD tenant details
+# Client id of the application which you use for Pentaho 
+clientId=[Your clientId]
+# Client secret of the application which you use for Pentaho
+clientSecret=[Your client secret]
+# Tenant id of the application
+tenantId=[Your tenant id]
+# Site id of the sharepoint which the application for Pentaho is allowed to access
+siteId=[Your site id]
+
+# Construct the OAuth token endpoint
+tokenEndpoint="https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/token"
+
+# Make a POST request to obtain access token
+	accessTokenResponse=$(curl -sS -X POST \
+  -d "client_id=${clientId}" \
+  -d "scope=https://graph.microsoft.com/.default" \
+  -d "client_secret=${clientSecret}" \
+  -d "grant_type=client_credentials" \
+  "${tokenEndpoint}")
+
+# Extract access token from the response JSON
+accessToken=$(echo "${accessTokenResponse}" | jq -r '.access_token')
+
+#Make a GET request to validate access restriction
+curl -X GET \
+     -H "Authorization: Bearer ${accessToken}" \
+     -H "Content-Type: application/json" \
+     "${siteEndpoint}"
+```
