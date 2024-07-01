@@ -117,7 +117,7 @@ Last but not least, please adjust in the Manifest the below two lines if require
 
 ![manifest-adjustment](https://github.com/lukas8920/pentaho-ms365-plugin/assets/42778010/d5572e5f-050a-4a3b-b9f7-4c807977f6b0)
 
-## Test setup
+## Test routines
 ### Test permission
 In case you have set up the Site.Selected API permission, you can test with the following shell lines whether the permission is active.
 
