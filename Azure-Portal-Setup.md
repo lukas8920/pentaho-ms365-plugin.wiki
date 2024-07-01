@@ -1,4 +1,3 @@
-# Azure Portal Setup
 ## Application Setup
 The first step is to create a new application via 'App registrations => New registration'. Choose your name and be aware that I have not tested Multitenant use cases for this plugin.
 
