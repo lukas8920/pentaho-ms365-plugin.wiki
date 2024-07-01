@@ -184,6 +184,8 @@ tokenEndpoint="https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/token"
 # Extract access token from the response JSON
 accessToken=$(echo "${accessTokenResponse}" | jq -r '.access_token')
 
+siteEndpoint="https://graph.microsoft.com/v1.0/sites/${siteId}"
+
 #Make a GET request to validate access restriction
 curl -X GET \
      -H "Authorization: Bearer ${accessToken}" \
